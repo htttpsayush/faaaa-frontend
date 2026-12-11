@@ -4,7 +4,14 @@
  * and managing unauthorized (401) session redirects.
  */
 
-const rawUrl = (import.meta.env.VITE_API_URL || 'http://localhost:8000').replace(/\/+$/, '');
+const isLocalHost =
+  typeof window !== 'undefined' &&
+  (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1');
+const defaultOrigin = isLocalHost
+  ? 'http://localhost:8000'
+  : 'https://faaa-backend.onrender.com';
+
+const rawUrl = (import.meta.env.VITE_API_URL || defaultOrigin).replace(/\/+$/, '');
 export const API_BASE_URL = rawUrl.endsWith('/api/v1') ? rawUrl : `${rawUrl}/api/v1`;
 
 const TOKEN_KEY = 'pulseai_token';
