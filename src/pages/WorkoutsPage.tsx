@@ -169,7 +169,7 @@ export function WorkoutsPage() {
   const loadWorkouts = useCallback(async () => {
     setLoading(true)
     try {
-      const data = await api.get<WorkoutResponse[]>('/workouts/')
+      const data = await api.get<WorkoutResponse[]>('/workouts')
       setWorkouts(Array.isArray(data) ? data : [])
     } catch (err) {
       toast.error(err instanceof Error ? err.message : 'Failed to load workouts.')
@@ -261,7 +261,7 @@ export function WorkoutsPage() {
     if (!generated) return
     setSavingGenerated(true)
     try {
-      await api.post('/workouts/', {
+      await api.post('/workouts', {
         name: generated.name,
         category: generated.category,
         duration_min: generated.estimated_duration_min || 30,
@@ -287,7 +287,7 @@ export function WorkoutsPage() {
 
     setSavingManual(true)
     try {
-      await api.post('/workouts/', {
+      await api.post('/workouts', {
         name: trimmed,
         category: wCategory,
         duration_min: parseInt(wDuration, 10) || 0,
