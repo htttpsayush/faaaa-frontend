@@ -43,13 +43,31 @@ export interface SignupPayload {
 
 class ApiClient {
   readonly baseUrl: string;
+  private isRedirecting = false;
 
   constructor(baseUrl: string = API_BASE_URL) {
     this.baseUrl = baseUrl;
   }
 
   getToken(): string | null {
-    return localStorage.getItem(TOKEN_KEY);
+    const token = localStorage.getItem(TOKEN_KEY);
+    if (!token) return null;
+    try {
+      const parts = token.split('.');
+      if (parts.length === 3) {
+        const payload = JSON.parse(atob(parts[1].replace(/-/g, '+').replace(/_/g, '/')));
+        if (typeof payload.exp === 'number' && payload.exp * 1000 <= Date.now()) {
+          localStorage.removeItem(TOKEN_KEY);
+          localStorage.removeItem(USER_KEY);
+          return null;
+        }
+      }
+    } catch {
+      localStorage.removeItem(TOKEN_KEY);
+      localStorage.removeItem(USER_KEY);
+      return null;
+    }
+    return token;
   }
 
   setToken(token: string | null): void {
@@ -104,10 +122,11 @@ class ApiClient {
     if (response.status === 401) {
       const path = window.location.pathname;
       const isAuthPage = path === '/login' || path === '/signup';
-      if (!isAuthPage) {
+      if (!isAuthPage && !this.isRedirecting) {
+        this.isRedirecting = true;
         this.setToken(null);
         this.setUser(null);
-        window.location.href = '/login';
+        window.location.replace('/login');
       }
     }
 
